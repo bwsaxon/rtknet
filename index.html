@@ -109,7 +109,7 @@ td.n{font-variant-numeric:tabular-nums}
 </style>
 <section class="pane" id="p-site" role="tabpanel" aria-labelledby="t-site">
  <div class="card"><h2>Pick a site</h2>
- <p style="margin:0">Search an address, a ZIP, "Boise, ID", coordinates in decimal or DMS, an NGS PID such as OH1124, or paste a Google Maps link. You can also tap the map, or tap an office pin.</p>
+ <p style="margin:0">Search an address, a ZIP, "Amarillo, TX", coordinates in decimal or DMS, a VRSNet station name such as CXTD_1022, an NGS PID, or paste a Google Maps link. You can also tap the map, or tap a VRSNet base.</p>
  <p class="note">One search answers three questions: is the site inside the VRSNet network solution, will a phone hold NTRIP there, and which NGS marks are nearby to check into.</p>
  <p class="note">Network model: corrections come from a virtual reference station modeled from the surrounding VRSNet bases, so precision is uniform inside coverage — modeled at 12 mm horizontal / 20 mm vertical RMS, degrading at the network edge. Not a single-baseline solution.</p></div>
 </section>
@@ -199,6 +199,7 @@ details.flt summary{padding:10px 12px;font-weight:700;cursor:pointer}
 
 <style>
 .legend{position:absolute;z-index:500;left:10px;bottom:56px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 2px 8px #0002;max-width:230px}
+.stnlabel{background:rgba(255,255,255,.85);border:0;box-shadow:none;font-size:10px;font-weight:700;color:#0a4a56;padding:1px 4px;border-radius:4px}.stnlabel:before{display:none}body.zoomfar .stnlabel{display:none}
 .legend summary{font-weight:700;cursor:pointer}
 .legend #legBody>div{display:flex;gap:6px;align-items:center;line-height:1.4;padding:2px 0}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
@@ -42576,7 +42577,7 @@ const rings=L.layerGroup(),baseDots=L.layerGroup(),offices=L.layerGroup(),hexes=
 S.forEach(([la,lo],i)=>{
  L.circle([la,lo],{radius:90000,color:'#e07a00',weight:1,fill:false,interactive:false}).addTo(rings);
  L.circle([la,lo],{radius:60000,color:'#0c9a46',weight:1,fillColor:'#0cc04a',fillOpacity:.035,interactive:false}).addTo(rings);
- L.circleMarker([la,lo],{radius:4,color:'#fff',weight:1,fillColor:'#0a7c86',fillOpacity:1}).bindTooltip((D.names||[])[i]||'VRSNet base').addTo(baseDots);
+ L.circleMarker([la,lo],{radius:4,color:'#fff',weight:1,fillColor:'#0a7c86',fillOpacity:1}).bindTooltip((D.names||[])[i]||'VRSNet base',{permanent:true,direction:'top',offset:[0,-6],className:'stnlabel'}).addTo(baseDots);
 });
 const OC={p1:'#c0182b',p2:'#e07a00',p3:'#d4b000',ok:'#0c9a46'};
 for(const[n,s,la,lo]of D.off) L.circleMarker([la,lo],{radius:7,color:'#fff',weight:2,fillColor:OC[s],fillOpacity:1}).bindTooltip(n).on('click',e=>{L.DomEvent.stop(e);runSite(la,lo,'Office: '+n)}).addTo(offices);
@@ -42590,6 +42591,8 @@ map.on('overlayadd',e=>{if(e.layer===rings)ringsOn=true});
 map.on('overlayremove',e=>{if(e.layer===rings)ringsOn=false});
 const showRings=()=>{if(map.getZoom()>=6.5&&ringsOn)rings.addTo(map);else map.removeLayer(rings)};
 map.on('zoomend',showRings);
+const labelZoom=()=>document.body.classList.toggle('zoomfar',map.getZoom()<7);
+map.on('zoomend',labelZoom);labelZoom();
 map.on('click',e=>{
  const la=e.latlng.lat,lo=((e.latlng.lng+540)%360)-180;
  L.popup().setLatLng(e.latlng).setContent(`<div class="mono" style="margin-bottom:6px">${la.toFixed(6)}, ${lo.toFixed(6)}</div><button class="sbtn" id="here">Check this spot</button>`).openOn(map);
@@ -42650,12 +42653,14 @@ async function geocode(s){
 }
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();const s=$('q').value.trim();if(!s)return;
+ const si=(D.names||[]).findIndex(n=>n.toUpperCase()===s.toUpperCase());
+ if(si>=0)return runSite(S[si][0],S[si][1],'VRSNet station '+D.names[si]);
  const p=parseInput(s);
  if(p&&p.pid){msg('Looking up '+p.pid+'…');return byPid(p.pid)}
  if(p) return runSite(p.lat,p.lon,'Coordinates');
  msg('Looking up…');
  const g=await geocode(s);
- if(!g){msg("Couldn't place that. Try coordinates, a 5-digit ZIP, City, ST, or a PID.");return}
+ if(!g){msg("Couldn't place that. Try coordinates, a 5-digit ZIP, City, ST, a VRSNet station name, or a PID.");return}
  runSite(g.lat,g.lon,g.how,g.approx);
 });
 $('gps').addEventListener('click',()=>{
