@@ -42912,7 +42912,7 @@ const BAD=c=>c==='Not found'||c==='Destroyed';
 
 let marks=[],classBy=store.get('classBy','H'),selPid=null,ctrCenter=null;
 // *Ex lists hold the values that are switched OFF, so values first seen in a new area show by default
-const DEF={hEx:[],vEx:[],hsEx:[],hoEx:[],adjEx:[],vqEx:[],acc:'',only2011:false,type:null,cond:['Good / monumented','Poor / disturbed','Unknown','Other'],stab:null,rtk:false,sat:false,ell:false,ortho:false,htmod:false,year:'',preset:'all'};
+const DEF={hEx:[],vEx:[],hsEx:[],hoEx:[],adjEx:[],vqEx:[],acc:'',only2011:false,type:null,cond:null,stab:null,rtk:false,sat:false,ell:false,ortho:false,htmod:false,year:'',preset:'all'};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const F=Object.assign(clone(DEF),store.get('filters',{}));delete F.cls;
 const PRESETS=[
@@ -43000,7 +43000,7 @@ function pass(m){
  if(F.type&&!F.type.includes(m._t))return false;
  if(F.cond&&!F.cond.includes(m._c))return false;
  if(F.stab&&!F.stab.includes(m._s))return false;
- if(F.rtk&&m._bk>22.5)return false;
+ if(F.rtk&&m._bk>60)return false;
  if(F.sat&&val(m.satUse).toUpperCase()!=='Y')return false;
  if(F.ell&&blank(m.ellipHeight))return false;
  if(F.ortho&&(blank(m.orthoHt)||!/88/.test(val(m.vertDatum))))return false;
