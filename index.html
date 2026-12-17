@@ -42587,7 +42587,7 @@ const bases={
  'Imagery':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}),
  'USGS Topo':L.tileLayer('https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:16,attribution:'USGS The National Map'})};
 (bases[store.get('base','Streets')]||bases.Streets).addTo(map);
-const rings=L.layerGroup(),baseDots=L.layerGroup(),offices=L.layerGroup(),hexes=L.layerGroup(),markLayer=L.layerGroup();
+const rings=L.layerGroup(),baseDots=L.layerGroup(),offices=L.layerGroup(),hexes=L.layerGroup(),markLayer=L.layerGroup(),vrsViz=L.layerGroup();
 S.forEach(([la,lo],i)=>{
  L.circle([la,lo],{radius:90000,color:'#e07a00',weight:1,fill:false,interactive:false}).addTo(rings);
  L.circle([la,lo],{radius:60000,color:'#0c9a46',weight:1,fillColor:'#0cc04a',fillOpacity:.035,interactive:false}).addTo(rings);
@@ -42596,7 +42596,7 @@ S.forEach(([la,lo],i)=>{
 const OC={p1:'#c0182b',p2:'#e07a00',p3:'#d4b000',ok:'#0c9a46'};
 for(const[n,s,la,lo]of D.off) L.circleMarker([la,lo],{radius:7,color:'#fff',weight:2,fillColor:OC[s],fillOpacity:1}).bindTooltip(n).on('click',e=>{L.DomEvent.stop(e);runSite(la,lo,'Office: '+n)}).addTo(offices);
 
-baseDots.addTo(map);hexes.addTo(map);markLayer.addTo(map);
+baseDots.addTo(map);hexes.addTo(map);markLayer.addTo(map);vrsViz.addTo(map);
 L.control.layers(bases,{'VRSNet bases':baseDots,'Network coverage rings (zoom in)':rings,'Cellular hexagons':hexes,'NGS marks':markLayer},{position:'topright'}).addTo(map);
 L.control.scale({imperial:true,metric:true}).addTo(map);
 map.on('baselayerchange',e=>store.set('base',e.name));
@@ -42712,6 +42712,24 @@ const panelState=()=>side.classList.contains('full')?'full':side.classList.conta
 }
 setPanel(store.get('panel','half')==='full'?'full':'half');
 
+/* VRS depiction: virtual station at rover, network cell hull, links to modeling bases */
+function hull(pts){pts=[...new Map(pts.map(p=>[p.join(','),p])).values()].sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+ if(pts.length<3)return pts;const cross=(o,a,b)=>(a[1]-o[1])*(b[0]-o[0])-(a[0]-o[0])*(b[1]-o[1]);
+ const lo=[],hi=[];for(const p of pts){while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(hi.length>=2&&cross(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
+ return lo.slice(0,-1).concat(hi.slice(0,-1))}
+function drawVrs(la,lo,near){
+ vrsViz.clearLayers();
+ const cell=near.filter(x=>x[0]<=120).slice(0,6);
+ const inside=cell.length>=3&&near[0][0]<=60;
+ if(cell.length>=3)L.polygon(hull(cell.map(x=>[x[1],x[2]])),{color:inside?'#0c9a46':'#e07a00',weight:2,dashArray:'6 4',fillColor:inside?'#0cc04a':'#e07a00',fillOpacity:.07,interactive:false}).addTo(vrsViz);
+ for(const[k,a,b]of cell)L.polyline([[la,lo],[a,b]],{color:'#0a7c86',weight:1.5,dashArray:'3 5',opacity:.75,interactive:false}).addTo(vrsViz);
+ // single-baseline comparison: solid line to nearest base only
+ if(near[0])L.polyline([[la,lo],[near[0][1],near[0][2]]],{color:'#c0182b',weight:2.5,opacity:.85,interactive:false}).addTo(vrsViz);
+ L.circleMarker([la,lo],{radius:9,color:'#0a7c86',weight:3,fillColor:'#fff',fillOpacity:1})
+  .bindTooltip('Virtual reference station (modeled at your rover)',{permanent:true,direction:'bottom',offset:[0,8],className:'stnlabel'}).addTo(vrsViz);
+ return cell.length;
+}
 /* ================= RTK verdict ================= */
 const level=d=>d<=60?{c:'var(--ok)',k:'Inside VRSNet network',t:'Surrounding VRSNet bases model a virtual reference station at your rover. Expect uniform network precision — no single-baseline distance penalty.'}:d<=90?{c:'var(--warn)',k:'Network edge — verify',t:'Near the edge of the VRSNet network cell. The virtual station is modeled from bases mostly on one side; check into control and watch vertical.'}:d<=120?{c:'var(--bad)',k:'Marginal',t:'Outside reliable network geometry. Expect weaker, less uniform solutions; consider a local base or static.'}:{c:'var(--bad)',k:'Outside VRSNet coverage',t:'Too far from the VRSNet network for a network solution. Plan a local base, static GNSS, or a new base request.'};
 const rtkTag=km=>km<=60?{c:'#0c9a46',t:'In network'}:km<=90?{c:'#e07a00',t:'Network edge'}:{c:'#c0182b',t:'Out of coverage'};
@@ -42736,6 +42754,11 @@ function runSite(la,lo,how,approx){
  <div class="scale" role="img" aria-label="Distance scale"><div style="width:37.5%;background:#0c9a46"></div><div style="width:18.75%;background:#e07a00"></div><div style="flex:1;background:#c0182b"></div><span class="mk" style="left:calc(${pos}% - 2px)"></span></div>
  <div class="ticks"><span>0</span><span>60 km</span><span>90</span><span>120</span><span>160+</span></div>
  <p class="note">${redund} 95% values run about twice the RMS figures.</p>
+ <div class="scroll"><table><thead><tr><th>Error estimate</th><th>H RMS</th><th>V RMS</th><th>Basis</th></tr></thead><tbody>
+ <tr><td><b>VRS network</b></td><td class="n">${f3(ft(Hmm(d)))} ft (${(Hmm(d)/10).toFixed(1)} cm)</td><td class="n">${f3(ft(Vmm(d)))} ft (${(Vmm(d)/10).toFixed(1)} cm)</td><td>Virtual station at rover; atmosphere/orbit interpolated from ${in22} bases within 120 km</td></tr>
+ <tr><td><b>Single baseline</b></td><td class="n">${f3(ft(8+d))} ft (${((8+d)/10).toFixed(1)} cm)</td><td class="n">${f3(ft(15+d))} ft (${((15+d)/10).toFixed(1)} cm)</td><td>Nearest base only, ${d.toFixed(1)} km baseline at 8/15 mm + 1 ppm</td></tr>
+ </tbody></table></div>
+ <p class="note">On the map: dashed teal lines link the site to the bases modeling its virtual station, the dashed polygon is the network cell, the ring at the site is the virtual reference station, and the solid red line is the single-baseline alternative to the nearest base.</p>
 </div>
 <div class="card" id="bestCtl"><h2>Control to check into</h2><p class="note" style="margin:0">Loading NGS marks…</p></div>
 <div class="card" id="cell"><h2>Cellular for NTRIP</h2><p class="note">Loading FCC carrier coverage…</p></div>
@@ -42747,7 +42770,7 @@ function runSite(la,lo,how,approx){
 <p style="margin:0"><button class="sbtn" id="cp">Copy coordinates</button> <span class="note" id="cpm"></span></p>
 <p class="note">Sources: VRSNet base network (209 bases, NAD 83(2011) epoch 2010.00); FCC Broadband Data Collection (June 30, 2026); NGS datasheets (weekly). Estimates, not guarantees: check into known control on every job.</p>`;
  $('cp').onclick=async()=>{const t=la.toFixed(6)+', '+lo.toFixed(6);try{await navigator.clipboard.writeText(t);$('cpm').textContent='Copied: '+t}catch{$('cpm').textContent=t}};
- if(pin)pin.remove();hexes.clearLayers();
+ if(pin)pin.remove();hexes.clearLayers();drawVrs(la,lo,near);
  pin=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:1000}).addTo(map);
  msg('Checked: '+how);
  if(innerWidth<=820&&panelState()==='peek')setPanel('half');
