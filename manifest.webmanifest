@@ -1,7 +1,7 @@
 {
-  "name": "VRSNet Site Check",
-  "short_name": "VRSNet",
-  "description": "VRSNet network RTK coverage, cellular for NTRIP, and NGS survey control at a site.",
+  "name": "RTKNet Site Check",
+  "short_name": "RTKNet",
+  "description": "RTKNet network RTK coverage, cellular for NTRIP, and NGS survey control at a site.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

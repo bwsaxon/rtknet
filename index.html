@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VRSNet Site Check</title>
-<meta name="description" content="One location search for VRSNet network RTK coverage, expected precision, cellular for NTRIP, and nearby NGS survey control with datasheets.">
+<title>RTKNet Site Check</title>
+<meta name="description" content="One location search for RTKNet network RTK coverage, expected precision, cellular for NTRIP, and nearby NGS survey control with datasheets.">
 <meta name="theme-color" content="#1240e0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="VRSNet">
+<meta name="apple-mobile-web-app-title" content="RTKNet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -60,7 +60,7 @@ header p{margin:2px 0 10px;color:#d9e2ff;font-size:13px}
 <div class="app">
 <aside class="side" id="side">
 <header>
- <h1>VRSNet Site Check</h1>
+ <h1>RTKNet Site Check</h1>
  <p>Network RTK coverage, cellular for NTRIP, and NGS control at one site</p>
  <div class="grab" id="grab" role="button" tabindex="0" aria-label="Drag or tap to resize the panel"><span></span></div>
  <form id="f" autocomplete="off">
@@ -109,9 +109,9 @@ td.n{font-variant-numeric:tabular-nums}
 </style>
 <section class="pane" id="p-site" role="tabpanel" aria-labelledby="t-site">
  <div class="card"><h2>Pick a site</h2>
- <p style="margin:0">Search an address, a ZIP, "Amarillo, TX", coordinates in decimal or DMS, a VRSNet station name such as CXTD_1022, an NGS PID, or paste a Google Maps link. You can also tap the map, or tap a VRSNet base.</p>
- <p class="note">One search answers three questions: is the site inside the VRSNet network solution, will a phone hold NTRIP there, and which NGS marks are nearby to check into.</p>
- <p class="note">Network model: corrections come from a virtual reference station modeled from the surrounding VRSNet bases, so precision is uniform inside coverage — modeled at 12 mm horizontal / 20 mm vertical RMS, degrading at the network edge. Not a single-baseline solution.</p></div>
+ <p style="margin:0">Search an address, a ZIP, "Amarillo, TX", coordinates in decimal or DMS, a RTKNet station name such as CXTD_1022, an NGS PID, or paste a Google Maps link. You can also tap the map, or tap a RTKNet base.</p>
+ <p class="note">One search answers three questions: is the site inside the RTKNet network solution, will a phone hold NTRIP there, and which NGS marks are nearby to check into.</p>
+ <p class="note">Network model: corrections come from a virtual reference station modeled from the surrounding RTKNet bases, so precision is uniform inside coverage — modeled at 12 mm horizontal / 20 mm vertical RMS, degrading at the network edge. Not a single-baseline solution.</p></div>
  <div class="card"><details><summary style="font-size:19px;font-weight:700;cursor:pointer">Technology Model: VRS Network vs Single Baseline</summary>
  <p class="note" style="margin-top:10px"><b>VRS network model (Trimble VRS / VRS Now style).</b> Permanent reference stations, typically spaced 50–70 km apart, stream observations continuously to a central server. The server checks integrity, fixes ambiguities across the network, and models the spatially varying errors — ionosphere, troposphere, and satellite orbit — over the whole region, updating the model every second. Your rover sends its approximate position (NMEA GGA) over the NTRIP connection; the server interpolates the error model to that spot and synthesizes observations for a <b>virtual reference station</b> a few meters from the rover. The rover solves a near-zero baseline with standard RTCM corrections, no firmware change needed. Accuracy is therefore a function of network geometry and interpolation quality, not distance to any one base: uniform centimeter precision inside the network envelope, degrading where the model must extrapolate beyond the outer stations. One station dropping out is absorbed by the rest of the cell.</p>
  <p class="note"><b>Single-baseline model.</b> One physical base streams its observations and the rover differences against that station alone. Shared errors cancel only while base and rover see the same atmosphere and orbits; as the baseline grows those errors decorrelate at roughly 1 ppm (1 mm per km), on top of the receiver term (typically 8 mm + 1 ppm horizontal, 15 mm + 1 ppm vertical). Practical centimeter range is about 10–20 km, marginal by 30 km, with ambiguity fixing getting intermittent as ionospheric differences grow against the ~20 cm carrier wavelength. If that one base drops, the fix drops with it.</p>
@@ -124,7 +124,7 @@ td.n{font-variant-numeric:tabular-nums}
  <tr><td>Reliability</td><td>Network re-solves around a failed station</td><td>Single point of failure</td></tr>
  <tr><td>Connection</td><td>Bidirectional NTRIP — rover uploads GGA position</td><td>One-way correction stream (radio or NTRIP)</td></tr>
  </tbody></table></div>
- <p class="note">This app models the VRS network case: verdict and precision come from VRSNet base geometry around the site (bases within 60/120 km), not from the nearest-base baseline.</p>
+ <p class="note">This app models the VRS network case: verdict and precision come from RTKNet base geometry around the site (bases within 60/120 km), not from the nearest-base baseline.</p>
  </details></div>
 </section>
 
@@ -191,7 +191,7 @@ details.flt summary{padding:10px 12px;font-weight:700;cursor:pointer}
     <h3>Other</h3>
     <div class="chips">
      <label class="chip"><input type="checkbox" id="f2011"> NAD 83(2011) positions only</label>
-     <label class="chip"><input type="checkbox" id="fRtk"> Inside VRSNet network coverage</label>
+     <label class="chip"><input type="checkbox" id="fRtk"> Inside RTKNet network coverage</label>
      <label class="chip"><input type="checkbox" id="fSat"> GNSS-suitable sky view</label>
      <label class="chip"><input type="checkbox" id="fEll"> Has ellipsoid height</label>
      <label class="chip"><input type="checkbox" id="fOrtho"> Has NAVD 88 height</label>
@@ -42591,13 +42591,13 @@ const rings=L.layerGroup(),baseDots=L.layerGroup(),offices=L.layerGroup(),hexes=
 S.forEach(([la,lo],i)=>{
  L.circle([la,lo],{radius:90000,color:'#e07a00',weight:1,fill:false,interactive:false}).addTo(rings);
  L.circle([la,lo],{radius:60000,color:'#0c9a46',weight:1,fillColor:'#0cc04a',fillOpacity:.035,interactive:false}).addTo(rings);
- L.circleMarker([la,lo],{radius:4,color:'#fff',weight:1,fillColor:'#0a7c86',fillOpacity:1}).bindTooltip((D.names||[])[i]||'VRSNet base',{permanent:true,direction:'top',offset:[0,-6],className:'stnlabel'}).addTo(baseDots);
+ L.circleMarker([la,lo],{radius:4,color:'#fff',weight:1,fillColor:'#0a7c86',fillOpacity:1}).bindTooltip((D.names||[])[i]||'RTKNet base',{permanent:true,direction:'top',offset:[0,-6],className:'stnlabel'}).addTo(baseDots);
 });
 const OC={p1:'#c0182b',p2:'#e07a00',p3:'#d4b000',ok:'#0c9a46'};
 for(const[n,s,la,lo]of D.off) L.circleMarker([la,lo],{radius:7,color:'#fff',weight:2,fillColor:OC[s],fillOpacity:1}).bindTooltip(n).on('click',e=>{L.DomEvent.stop(e);runSite(la,lo,'Office: '+n)}).addTo(offices);
 
 baseDots.addTo(map);hexes.addTo(map);markLayer.addTo(map);vrsViz.addTo(map);
-L.control.layers(bases,{'VRSNet bases':baseDots,'Network coverage rings (zoom in)':rings,'Cellular hexagons':hexes,'NGS marks':markLayer},{position:'topright'}).addTo(map);
+L.control.layers(bases,{'RTKNet bases':baseDots,'Network coverage rings (zoom in)':rings,'Cellular hexagons':hexes,'NGS marks':markLayer},{position:'topright'}).addTo(map);
 L.control.scale({imperial:true,metric:true}).addTo(map);
 map.on('baselayerchange',e=>store.set('base',e.name));
 let ringsOn=true;
@@ -42668,13 +42668,13 @@ async function geocode(s){
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();const s=$('q').value.trim();if(!s)return;
  const si=(D.names||[]).findIndex(n=>n.toUpperCase()===s.toUpperCase());
- if(si>=0)return runSite(S[si][0],S[si][1],'VRSNet station '+D.names[si]);
+ if(si>=0)return runSite(S[si][0],S[si][1],'RTKNet station '+D.names[si]);
  const p=parseInput(s);
  if(p&&p.pid){msg('Looking up '+p.pid+'…');return byPid(p.pid)}
  if(p) return runSite(p.lat,p.lon,'Coordinates');
  msg('Looking up…');
  const g=await geocode(s);
- if(!g){msg("Couldn't place that. Try coordinates, a 5-digit ZIP, City, ST, a VRSNet station name, or a PID.");return}
+ if(!g){msg("Couldn't place that. Try coordinates, a 5-digit ZIP, City, ST, a RTKNet station name, or a PID.");return}
  runSite(g.lat,g.lon,g.how,g.approx);
 });
 $('gps').addEventListener('click',()=>{
@@ -42731,7 +42731,7 @@ function drawVrs(la,lo,near){
  return cell.length;
 }
 /* ================= RTK verdict ================= */
-const level=d=>d<=60?{c:'var(--ok)',k:'Inside VRSNet network',t:'Surrounding VRSNet bases model a virtual reference station at your rover. Expect uniform network precision — no single-baseline distance penalty.'}:d<=90?{c:'var(--warn)',k:'Network edge — verify',t:'Near the edge of the VRSNet network cell. The virtual station is modeled from bases mostly on one side; check into control and watch vertical.'}:d<=120?{c:'var(--bad)',k:'Marginal',t:'Outside reliable network geometry. Expect weaker, less uniform solutions; consider a local base or static.'}:{c:'var(--bad)',k:'Outside VRSNet coverage',t:'Too far from the VRSNet network for a network solution. Plan a local base, static GNSS, or a new base request.'};
+const level=d=>d<=60?{c:'var(--ok)',k:'Inside RTKNet network',t:'Surrounding RTKNet bases model a virtual reference station at your rover. Expect uniform network precision — no single-baseline distance penalty.'}:d<=90?{c:'var(--warn)',k:'Network edge — verify',t:'Near the edge of the RTKNet network cell. The virtual station is modeled from bases mostly on one side; check into control and watch vertical.'}:d<=120?{c:'var(--bad)',k:'Marginal',t:'Outside reliable network geometry. Expect weaker, less uniform solutions; consider a local base or static.'}:{c:'var(--bad)',k:'Outside RTKNet coverage',t:'Too far from the RTKNet network for a network solution. Plan a local base, static GNSS, or a new base request.'};
 const rtkTag=km=>km<=60?{c:'#0c9a46',t:'In network'}:km<=90?{c:'#e07a00',t:'Network edge'}:{c:'#c0182b',t:'Out of coverage'};
 
 let site=null,seq=0;
@@ -42740,14 +42740,14 @@ function runSite(la,lo,how,approx){
  const near=nearestBases(la,lo),d=near[0][0],L1=level(d);
  const in15=near.filter(x=>x[0]<=60).length,in22=near.filter(x=>x[0]<=120).length,pos=Math.min(d,160)/160*100;
  const rows=near.slice(0,5).map(([k,a,b],i)=>`<tr><td>${i+1}</td><td class="n">${esc((D.names||[])[S.findIndex(s=>s[0]===a&&s[1]===b)]||'')}<br><span class="note">${a.toFixed(2)}, ${b.toFixed(2)}</span></td><td class="n">${k.toFixed(1)} km<br><span class="note">${(k*.621371).toFixed(1)} mi</span></td><td class="n">${f3(ft(Hmm(k)))}</td><td class="n">${f3(ft(Vmm(k)))}</td></tr>`).join('');
- const redund=in15>=3?`${in15} VRSNet bases within 60 km feed the network model here — the solution survives any single base dropping.`:'Fewer than three VRSNet bases within 60 km, so network geometry here is thin.';
+ const redund=in15>=3?`${in15} RTKNet bases within 60 km feed the network model here — the solution survives any single base dropping.`:'Fewer than three RTKNet bases within 60 km, so network geometry here is thin.';
  $('p-site').innerHTML=`
 <div class="card verdict" style="--c:${L1.c}">
  <div class="note" style="margin:0 0 4px">${esc(how)}${approx?' · approximate location':''} · <span class="mono">${la.toFixed(5)}, ${lo.toFixed(5)}</span></div>
  <div class="big">${L1.k}</div><p>${L1.t}</p>
  <div class="kv">
-  <div><b>${d.toFixed(1)} km</b><span>to nearest VRSNet base (${(d*.621371).toFixed(1)} mi)</span></div>
-  <div><b>${in15} / ${in22}</b><span>VRSNet bases within 60 / 120 km</span></div>
+  <div><b>${d.toFixed(1)} km</b><span>to nearest RTKNet base (${(d*.621371).toFixed(1)} mi)</span></div>
+  <div><b>${in15} / ${in22}</b><span>RTKNet bases within 60 / 120 km</span></div>
   <div><b>${f3(ft(Hmm(d)))} ft</b><span>horizontal RMS (${(Hmm(d)/10).toFixed(1)} cm)</span></div>
   <div><b>${f3(ft(Vmm(d)))} ft</b><span>vertical RMS (${(Vmm(d)/10).toFixed(1)} cm)</span></div>
  </div>
@@ -42763,12 +42763,12 @@ function runSite(la,lo,how,approx){
 <div class="card" id="bestCtl"><h2>Control to check into</h2><p class="note" style="margin:0">Loading NGS marks…</p></div>
 <div class="card" id="cell"><h2>Cellular for NTRIP</h2><p class="note">Loading FCC carrier coverage…</p></div>
 <div class="card"><details><summary style="font-size:19px;font-weight:700;cursor:pointer">Nearest base stations</summary>
- <div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>VRSNet base</th><th>Distance</th><th>H RMS ft</th><th>V RMS ft</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="scroll" style="margin-top:10px"><table><thead><tr><th>#</th><th>RTKNet base</th><th>Distance</th><th>H RMS ft</th><th>V RMS ft</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="note">These bases feed the network model together — your rover does not connect to the nearest one. The virtual reference station is generated at your position, so there is no single baseline; distances show network geometry only.</p>
  
 </details></div>
 <p style="margin:0"><button class="sbtn" id="cp">Copy coordinates</button> <span class="note" id="cpm"></span></p>
-<p class="note">Sources: VRSNet base network (209 bases, NAD 83(2011) epoch 2010.00); FCC Broadband Data Collection (June 30, 2026); NGS datasheets (weekly). Estimates, not guarantees: check into known control on every job.</p>`;
+<p class="note">Sources: RTKNet base network (209 bases, NAD 83(2011) epoch 2010.00); FCC Broadband Data Collection (June 30, 2026); NGS datasheets (weekly). Estimates, not guarantees: check into known control on every job.</p>`;
  $('cp').onclick=async()=>{const t=la.toFixed(6)+', '+lo.toFixed(6);try{await navigator.clipboard.writeText(t);$('cpm').textContent='Copied: '+t}catch{$('cpm').textContent=t}};
  if(pin)pin.remove();hexes.clearLayers();drawVrs(la,lo,near);
  pin=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:1000}).addTo(map);
