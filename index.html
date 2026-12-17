@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VRSNet — NTRIP RTK Corrections, One Subscription</title>
-<meta name="description" content="Centimeter-level RTK corrections over NTRIP for any RTCM 3 receiver. One subscription, nationwide coverage, no base station to own.">
+<title>VRSNet — Network RTK (VRS) Corrections, One Subscription</title>
+<meta name="description" content="Network RTK corrections over NTRIP for any RTCM 3 receiver. A virtual reference station generated at your rover from the surrounding network — uniform centimeter accuracy across coverage, no base station to own.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--ink:#0b1f2a;--teal:#0a7c86;--teal2:#06a5b5;--bg:#f4f8f9;--card:#fff;--mute:#5b7280;--line:#dbe7ea}
@@ -44,27 +44,27 @@ footer .in{max-width:1100px;margin:auto}
 <div class="sp"></div><a class="btn" href="#trial">Start free trial</a></div></header>
 
 <div class="hero"><div class="in">
-<h1>Centimeter RTK corrections. One subscription. No base station.</h1>
-<p>VRSNet streams network RTK corrections over NTRIP to any RTCM 3 receiver — Trimble, Leica, Topcon, Emlid, Septentrio and more. Connect once, work anywhere the network reaches, and get 1–2&nbsp;cm accuracy in open sky.</p>
+<h1>Network RTK corrections. One subscription. No base station.</h1>
+<p>VRSNet is a true network solution, not a single-baseline feed. The network models atmospheric and orbital errors across all surrounding reference stations and generates a <b>virtual reference station (VRS)</b> at your rover's position, streamed over NTRIP to any RTCM 3 receiver — Trimble, Leica, Topcon, Emlid, Septentrio and more. Accuracy stays uniform across the coverage area instead of degrading with distance from one base.</p>
 <a class="btn" href="#trial">Start 14-day free trial</a> <a class="btn ghost" style="color:#fff!important;border-color:#7fc4cd" href="#coverage">Check coverage</a>
 <div class="stats">
-<div><b>1–2 cm</b><span>horizontal accuracy near a station</span></div>
+<div><b>1–2 cm</b><span>horizontal accuracy across the network</span></div>
 <div><b>RTCM 3.2</b><span>MSM corrections over NTRIP</span></div>
 <div><b>NAD83(2011)</b><span>regional datum, AUTO mountpoint</span></div>
 <div><b>$40/mo</b><span>per concurrent stream, no contract</span></div>
 </div></div></div>
 
 <section id="how"><h2>How it works</h2>
-<p class="sub">Your rover connects to the nearest permanent reference station over mobile data instead of a base you set up, guard, and haul between jobs.</p>
+<p class="sub">Your rover reports its approximate position, and the network builds a virtual reference station right there from the surrounding permanent stations — no base to set up, guard, and haul between jobs, and no long single baseline to worry about.</p>
 <div class="grid">
 <div class="card"><div class="step">STEP 1</div><h3>Pick a plan</h3><p>Monthly, annual, or five-year rate lock. Billed per concurrent stream — two crews at once need two streams.</p></div>
 <div class="card"><div class="step">STEP 2</div><h3>Get credentials</h3><p>NTRIP caster address, port, mountpoint, username and password arrive by email, ready to type into your controller.</p></div>
-<div class="card"><div class="step">STEP 3</div><h3>Connect and fix</h3><p>The AUTO mountpoint reads your receiver's position and serves corrections from the nearest station in the regional datum.</p></div>
+<div class="card"><div class="step">STEP 3</div><h3>Connect and fix</h3><p>The network mountpoint reads your receiver's position, models errors across the surrounding stations, and serves corrections from a virtual reference station generated at your rover, in the regional datum.</p></div>
 <div class="card"><div class="step">STEP 4</div><h3>Work anywhere</h3><p>The same credentials follow you job to job and state to state. No re-registration, no per-region accounts.</p></div>
 </div></section>
 
 <section id="coverage"><h2>Coverage map</h2>
-<p class="sub">Shaded regions show current network coverage. Work within roughly 15&nbsp;km of a station for best results; accuracy degrades gradually with distance. Send us your work area with a trial request and we'll confirm the nearest station before you pay anything.</p>
+<p class="sub">Shaded regions show current network coverage. Inside the network polygon, corrections come from a virtual reference station modeled from the surrounding stations, so accuracy is uniform across the area — not tied to your distance from any single base. Send us your work area with a trial request and we'll confirm coverage before you pay anything.</p>
 <div id="map"></div></section>
 
 
@@ -76,14 +76,14 @@ footer .in{max-width:1100px;margin:auto}
 <li><a href="https://www.t-mobile.com/coverage/coverage-map" target="_blank" rel="noopener">T-Mobile coverage map ↗</a></li>
 <li><a href="https://broadbandmap.fcc.gov/home" target="_blank" rel="noopener">FCC National Broadband Map ↗</a></li>
 </ul><p>NTRIP needs only a few kbps over 4G LTE or 5G — check your carrier holds data coverage at the job site.</p></details></div>
-<div class="card"><details><summary style="font-weight:700;cursor:pointer;font-size:18px">Nearest base stations</summary>
-<p>The AUTO mountpoint connects your rover to the nearest station automatically from its reported position — no station picking on your end. Want the baseline for a specific site before subscribing? Run it through <a href="https://bwsaxon.github.io/field-control-check/" target="_blank" rel="noopener">Field Control Check ↗</a> for nearest-base distance and expected precision, or include the site in your trial request and we'll confirm it.</p></details></div>
+<div class="card"><details><summary style="font-weight:700;cursor:pointer;font-size:18px">How the network solution works</summary>
+<p>There is no nearest-base baseline to check: the network generates a virtual reference station at your rover from the surrounding permanent stations, modeling ionospheric and tropospheric errors across the whole cell. That keeps the effective baseline near zero and accuracy consistent anywhere inside coverage. Want a site checked before subscribing? Run it through <a href="https://bwsaxon.github.io/field-control-check/" target="_blank" rel="noopener">Field Control Check ↗</a>, or include the site in your trial request and we'll confirm coverage.</p></details></div>
 </div></section>
 <section><h2>Why network RTK</h2><div class="grid">
 <div class="card"><h3>No base to buy or babysit</h3><p>A second survey-grade receiver, tripod, radio, insurance and calibration — replaced by a subscription.</p></div>
 <div class="card"><h3>Any receiver</h3><p>If it speaks RTCM 3 over NTRIP, it connects. No hardware lock-in, no brand-specific mountpoints.</p></div>
 <div class="card"><h3>Regional datum</h3><p>Corrections referenced to NAD83(2011) in the US, so coordinates land in the frame your control already uses.</p></div>
-<div class="card"><h3>Failover built in</h3><p>Redundant casters and multiple station sources keep the stream up when a single station drops.</p></div>
+<div class="card"><h3>Network, not single baseline</h3><p>Every solution is modeled from multiple surrounding stations. If one station drops, the network re-solves around it — no lost fix, no baseline-length penalty.</p></div>
 </div></section>
 
 <section id="pricing"><h2>Pricing</h2>
@@ -105,7 +105,7 @@ footer .in{max-width:1100px;margin:auto}
 <tr><td>Up front</td><td>Second receiver, tripod, radio</td><td>None — your rover is the only instrument</td></tr>
 <tr><td>Ongoing</td><td>Maintenance, calibration, insurance</td><td>$40/mo, $400/yr, or $1,920 / 5 yr</td></tr>
 <tr><td>Setup each job</td><td>Set, level, guard, tear down</td><td>Connect and fix</td></tr>
-<tr><td>Range</td><td>Radio line-of-sight from your base</td><td>Anywhere in coverage, mobile data</td></tr>
+<tr><td>Range</td><td>Radio line-of-sight from your base; accuracy falls with baseline length</td><td>Uniform accuracy anywhere inside network coverage, over mobile data</td></tr>
 </table></section>
 
 <section id="trial"><h2>Start your free trial</h2>
@@ -118,14 +118,15 @@ footer .in{max-width:1100px;margin:auto}
 
 <section id="faq"><h2>FAQ</h2>
 <details><summary>What receivers work?</summary><p>Any GNSS receiver or controller that accepts RTCM 3 corrections over NTRIP — Trimble, Leica, Topcon, Emlid, Septentrio, EOS, u-blox based rovers and more.</p></details>
-<details><summary>How accurate is it?</summary><p>Typically 1–2 cm horizontal near a reference station in open sky. Accuracy degrades with distance from the station, roughly 1 ppm of baseline, so plan work within about 15 km where possible.</p></details>
-<details><summary>What datum are corrections in?</summary><p>The AUTO mountpoint serves the regional datum — NAD83(2011) in the US. Check your controller's datum setting matches before you start staking.</p></details>
+<details><summary>How accurate is it?</summary><p>Typically 1–2 cm horizontal in open sky anywhere inside network coverage. Because corrections come from a virtual reference station modeled at your rover — not a single distant base — accuracy does not degrade with distance from any one station the way a single-baseline solution does.</p></details>
+<details><summary>What datum are corrections in?</summary><p>The network mountpoint serves the regional datum — NAD83(2011) in the US. Check your controller's datum setting matches before you start staking.</p></details>
+<details><summary>How is this different from a single-base NTRIP feed?</summary><p>A single-base feed ties your accuracy to one station: the farther you work from it, the larger the atmospheric and orbital error, and if that station drops, so does your fix. VRSNet models those errors across all surrounding stations and generates a virtual reference station at your rover, so the effective baseline stays near zero and the solution survives individual station outages.</p></details>
 <details><summary>How many rovers per subscription?</summary><p>One concurrent stream. Crews working at the same time each need their own stream; the same stream can move between receivers when not in use.</p></details>
 <details><summary>Do I need cell coverage?</summary><p>Yes — corrections stream over mobile data. A typical RTK stream uses only a few MB per hour, so even a weak data connection usually holds a fix.</p></details>
 </section>
 
 <footer><div class="in"><b style="color:#fff">VRSNet</b><br>
-Network RTK corrections over NTRIP. Coverage, station availability and accuracy vary by location and conditions; verify against known control before production work.<br>
+Network RTK (VRS) corrections over NTRIP. Coverage and accuracy vary by location and conditions; verify against known control before production work.<br>
 © 2026 VRSNet. Concept site.</div></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
