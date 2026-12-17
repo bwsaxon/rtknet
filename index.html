@@ -112,6 +112,20 @@ td.n{font-variant-numeric:tabular-nums}
  <p style="margin:0">Search an address, a ZIP, "Amarillo, TX", coordinates in decimal or DMS, a VRSNet station name such as CXTD_1022, an NGS PID, or paste a Google Maps link. You can also tap the map, or tap a VRSNet base.</p>
  <p class="note">One search answers three questions: is the site inside the VRSNet network solution, will a phone hold NTRIP there, and which NGS marks are nearby to check into.</p>
  <p class="note">Network model: corrections come from a virtual reference station modeled from the surrounding VRSNet bases, so precision is uniform inside coverage — modeled at 12 mm horizontal / 20 mm vertical RMS, degrading at the network edge. Not a single-baseline solution.</p></div>
+ <div class="card"><details><summary style="font-size:19px;font-weight:700;cursor:pointer">Technology Model: VRS Network vs Single Baseline</summary>
+ <p class="note" style="margin-top:10px"><b>VRS network model (Trimble VRS / VRS Now style).</b> Permanent reference stations, typically spaced 50–70 km apart, stream observations continuously to a central server. The server checks integrity, fixes ambiguities across the network, and models the spatially varying errors — ionosphere, troposphere, and satellite orbit — over the whole region, updating the model every second. Your rover sends its approximate position (NMEA GGA) over the NTRIP connection; the server interpolates the error model to that spot and synthesizes observations for a <b>virtual reference station</b> a few meters from the rover. The rover solves a near-zero baseline with standard RTCM corrections, no firmware change needed. Accuracy is therefore a function of network geometry and interpolation quality, not distance to any one base: uniform centimeter precision inside the network envelope, degrading where the model must extrapolate beyond the outer stations. One station dropping out is absorbed by the rest of the cell.</p>
+ <p class="note"><b>Single-baseline model.</b> One physical base streams its observations and the rover differences against that station alone. Shared errors cancel only while base and rover see the same atmosphere and orbits; as the baseline grows those errors decorrelate at roughly 1 ppm (1 mm per km), on top of the receiver term (typically 8 mm + 1 ppm horizontal, 15 mm + 1 ppm vertical). Practical centimeter range is about 10–20 km, marginal by 30 km, with ambiguity fixing getting intermittent as ionospheric differences grow against the ~20 cm carrier wavelength. If that one base drops, the fix drops with it.</p>
+ <div class="scroll"><table><thead><tr><th></th><th>VRS Network</th><th>Single Baseline</th></tr></thead><tbody>
+ <tr><td>Corrections from</td><td>Virtual station modeled at the rover from 3+ surrounding bases</td><td>One physical base</td></tr>
+ <tr><td>Error handling</td><td>Ionosphere / troposphere / orbit modeled and interpolated across the network</td><td>Assumes base and rover errors are identical</td></tr>
+ <tr><td>Accuracy vs distance</td><td>Uniform inside coverage; degrades at network edge (extrapolation)</td><td>Degrades ~1 mm/km from the base</td></tr>
+ <tr><td>Typical precision</td><td>1–2 cm H, 2–3 cm V across the service area</td><td>1–2 cm H near the base, weakening past 10–20 km</td></tr>
+ <tr><td>Station spacing</td><td>50–70 km between permanent bases</td><td>Base within ~10–20 km of the work</td></tr>
+ <tr><td>Reliability</td><td>Network re-solves around a failed station</td><td>Single point of failure</td></tr>
+ <tr><td>Connection</td><td>Bidirectional NTRIP — rover uploads GGA position</td><td>One-way correction stream (radio or NTRIP)</td></tr>
+ </tbody></table></div>
+ <p class="note">This app models the VRS network case: verdict and precision come from VRSNet base geometry around the site (bases within 60/120 km), not from the nearest-base baseline.</p>
+ </details></div>
 </section>
 
 <style>
